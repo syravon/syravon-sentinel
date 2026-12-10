@@ -1,4 +1,4 @@
-# Syravon Sentinel v0.2
+﻿# Syravon Sentinel v0.2
 
 **Syravon Sentinel** is an AI-assisted, passive security-assessment starter for assets you are explicitly authorized to assess.
 
@@ -8,7 +8,8 @@
 
 - FastAPI dashboard and JSON API
 - Command-line interface (CLI)
-- Explicit exact-host allowlist before a scan
+- Server-side exact-host authorization for public and internal targets
+- DNS resolution validation and IP-pinned HTTP(S) connections
 - Single-request checks for selected HTTP security headers, HTTPS usage, and cookie attributes
 - SQLite-backed scan history and finding review statuses
 - HTML assessment report export
@@ -49,15 +50,34 @@ The API currently has no authentication layer. Keep it bound to `127.0.0.1`; do 
 
 ## Run a passive CLI scan
 
-Only scan a hostname for which you have explicit written authorization. The hostname supplied with `--allow-host` must exactly match the URL hostname.
+Only scan assets for which you have explicit written authorization. The dashboard and CLI use the same server-side authorization configuration in `.env`.
+
+Example CLI command:
 
 ```bash
-python -m sentinel.cli scan https://example.org \
-  --allow-host example.org \
-  --output sentinel-report.json
+python -m sentinel.cli scan https://example.org --output sentinel-report.json
 ```
 
 The CLI writes a JSON report to the selected output path.
+
+## Configure authorized scan scope
+
+After copying `.env.example` to `.env`, configure the exact hostnames and, if needed, internal CIDR ranges that the server is permitted to assess.
+
+```dotenv
+SYRAVON_PUBLIC_HOSTS=example.org
+SYRAVON_INTERNAL_HOSTS=internal.example.local
+SYRAVON_INTERNAL_CIDRS=192.168.1.0/24,10.0.0.0/8
+```
+
+- Use comma-separated values for multiple hosts or networks.
+- Hostnames are matched exactly; wildcard matching is not supported.
+- Public hosts must resolve only to globally routable IP addresses.
+- Internal hosts must resolve only to private IP addresses within the configured CIDR ranges.
+- Every resolved IP address is validated before a connection is made.
+- Internal hostnames require at least one configured internal CIDR range.
+- Missing or empty authorization configuration denies scans by default.
+- Keep `.env` private and never commit it.
 
 ## Run tests
 
@@ -77,24 +97,24 @@ python -m pytest -q
 
 ```text
 syravon_sentinel_v0.2/
-├── sentinel/
-│   ├── static/
-│   │   └── index.html
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── ai.py
-│   ├── api.py
-│   ├── cli.py
-│   ├── findings.py
-│   ├── scanner.py
-│   └── storage.py
-├── tests/
-│   └── test_scope.py
-├── .env.example
-├── .gitignore
-├── requirements-dev.txt
-├── requirements.txt
-└── README.md
+â”œâ”€â”€ sentinel/
+â”‚   â”œâ”€â”€ static/
+â”‚   â”‚   â””â”€â”€ index.html
+â”‚   â”œâ”€â”€ __init__.py
+â”‚   â”œâ”€â”€ __main__.py
+â”‚   â”œâ”€â”€ ai.py
+â”‚   â”œâ”€â”€ api.py
+â”‚   â”œâ”€â”€ cli.py
+â”‚   â”œâ”€â”€ findings.py
+â”‚   â”œâ”€â”€ scanner.py
+â”‚   â””â”€â”€ storage.py
+â”œâ”€â”€ tests/
+â”‚   â””â”€â”€ test_scope.py
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ requirements-dev.txt
+â”œâ”€â”€ requirements.txt
+â””â”€â”€ README.md
 ```
 
 ## Limitations
