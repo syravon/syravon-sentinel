@@ -1,4 +1,4 @@
-﻿# Syravon Sentinel v0.2
+# Syravon Sentinel v0.2
 
 **Syravon Sentinel** is an AI-assisted, passive security-assessment starter for assets you are explicitly authorized to assess.
 
@@ -25,8 +25,8 @@
 ## Quick start (Linux)
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd syravon_sentinel_v0.2
+git clone https://github.com/syravon/syravon-sentinel.git
+cd syravon-sentinel
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -95,27 +95,7 @@ python -m pytest -q
 
 ## Project layout
 
-```text
-syravon_sentinel_v0.2/
-â”œâ”€â”€ sentinel/
-â”‚   â”œâ”€â”€ static/
-â”‚   â”‚   â””â”€â”€ index.html
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ __main__.py
-â”‚   â”œâ”€â”€ ai.py
-â”‚   â”œâ”€â”€ api.py
-â”‚   â”œâ”€â”€ cli.py
-â”‚   â”œâ”€â”€ findings.py
-â”‚   â”œâ”€â”€ scanner.py
-â”‚   â””â”€â”€ storage.py
-â”œâ”€â”€ tests/
-â”‚   â””â”€â”€ test_scope.py
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ requirements-dev.txt
-â”œâ”€â”€ requirements.txt
-â””â”€â”€ README.md
-```
+Project source is organized under `sentinel/` and tests under `tests/`.
 
 ## Limitations
 
@@ -125,6 +105,10 @@ syravon_sentinel_v0.2/
 - This is an MVP, not a substitute for a full penetration test or a comprehensive security audit.
 - The API is intended for local development and does not currently implement user authentication.
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting guidance.
+
 ## License
 
-No license has been assigned to this repository yet. All rights reserved by default until a license is selected.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for the complete license text.
