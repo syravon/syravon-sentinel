@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pathlib import Path
@@ -9,21 +10,25 @@ from .findings import normalize_findings
 from .storage import init_db, save_scan, list_scans, get_scan
 
 
-app = FastAPI(title="Syravon Sentinel", version="0.2.0")
-
-
-@app.on_event("startup")
-def startup():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     init_db()
+    yield
+
+
+app = FastAPI(
+    title="Syravon Sentinel",
+    version="0.2.0",
+    lifespan=lifespan
+)
 
 
 class ScanRequest(BaseModel):
     url: str
-    allow_hosts: list[str]
 
 
-def run_assessment(url, allow_hosts):
-    report = scan(url, allow_hosts)
+def run_assessment(url):
+    report = scan(url)
 
     normalized = normalize_findings(
         report.get("findings", []),
@@ -52,7 +57,7 @@ def dashboard():
 @app.post("/scan")
 def scan_endpoint(body: ScanRequest):
     try:
-        return run_assessment(body.url, body.allow_hosts)
+        return run_assessment(body.url)
     except Exception as e:
         raise HTTPException(400, str(e))
 
@@ -60,7 +65,7 @@ def scan_endpoint(body: ScanRequest):
 @app.post("/ai-summary")
 def ai_summary(body: ScanRequest):
     try:
-        report = run_assessment(body.url, body.allow_hosts)
+        report = run_assessment(body.url)
         return {
             "report": report,
             "summary": summarize(report),

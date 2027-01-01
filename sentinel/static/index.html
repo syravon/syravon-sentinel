@@ -211,9 +211,6 @@ pre{
     <label class="muted">Target URL</label>
     <input id="targetUrl" placeholder="https://example.org">
 
-    <label class="muted">Exact authorized hostname</label>
-    <input id="authorizedHost" placeholder="example.org">
-
     <button class="primary" id="scanBtn" onclick="runScan()">
       Run Passive Assessment
     </button>
@@ -369,14 +366,14 @@ function updateSeverity(findings){
   document.getElementById("lowCount").textContent=counts.Low;
 }
 
+
 async function runScan(){
   const url=document.getElementById("targetUrl").value.trim();
-  const host=document.getElementById("authorizedHost").value.trim();
   const btn=document.getElementById("scanBtn");
   const status=document.getElementById("scanStatus");
 
-  if(!url||!host){
-    status.textContent="Enter both the URL and authorized hostname.";
+  if(!url){
+    status.textContent="Enter the target URL.";
     return;
   }
 
@@ -388,7 +385,7 @@ async function runScan(){
     const res=await fetch("/scan",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({url:url,allow_hosts:[host]})
+      body:JSON.stringify({url:url})
     });
 
     const report=await res.json();
@@ -417,6 +414,7 @@ async function runScan(){
     btn.textContent="Run Passive Assessment";
   }
 }
+
 
 async function loadHistory(){
   try{

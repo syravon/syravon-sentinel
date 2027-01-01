@@ -29,3 +29,18 @@ sentinel-report.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Security audit reports
+gitleaks-report.json
+gitleaks-dir-report.json
+
+sentinel/scanner.py.before-cookie-fix
+
+# Local integration backups
+*.before-*
+*.pre-*
+
+# Temporary dashboard inspection files
+dashboard_script_*.js
+
+tests/1test_transport.py
